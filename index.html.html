@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interior Vision - AI Interior Design App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 via-white to-blue-50 min-h-screen">
+    <div id="app" class="p-8 max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-5xl font-bold text-gray-800 mb-3 flex items-center justify-center gap-3">
+                <span class="text-amber-500">✨</span>
+                Interior Vision
+            </h1>
+            <p class="text-xl text-gray-600">Transform your space with AI-powered design suggestions</p>
+        </header>
+
+        <!-- Upload Section -->
+        <div id="uploadSection" class="bg-white rounded-2xl shadow-xl p-12 border-2 border-dashed border-gray-300 hover:border-amber-400 transition-colors">
+            <label class="cursor-pointer flex flex-col items-center gap-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <div class="text-center">
+                    <p class="text-2xl font-semibold text-gray-700 mb-2">Upload Your Room Photo</p>
+                    <p class="text-gray-500">Click to select a photo of your interior space</p>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" class="hidden">
+                <button type="button" class="px-8 py-3 bg-amber-500 text-white rounded-xl font-semibold hover:bg-amber-600 transition-colors">
+                    Choose Photo
+                </button>
+            </label>
+        </div>
+
+        <!-- Main Content (hidden initially) -->
+        <div id="mainContent" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Column -->
+            <div class="space-y-6">
+                <!-- Image Display -->
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4">
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                            <span>🖼️</span>
+                            Your Space
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <img id="roomImage" src="" alt="Room" class="w-full rounded-xl shadow-lg">
+                        <button onclick="resetApp()" class="mt-4 w-full px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-colors">
+                            Upload Different Photo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analysis Loading -->
+                <div id="analysisLoading" class="bg-white rounded-2xl shadow-xl p-8 text-center">
+                    <div class="animate-spin mx-auto mb-4 text-amber-500" style="width: 48px; height: 48px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                    </div>
+                    <p class="text-xl font-semibold text-gray-700">Analyzing your space...</p>
+                </div>
+
+                <!-- Analysis Results -->
+                <div id="analysisResults" class="hidden bg-white rounded-2xl shadow-xl p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <span class="text-amber-500">✨</span>
+                        Room Analysis
+                    </h3>
+                    <div id="analysisContent" class="space-y-3 text-gray-700"></div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="space-y-6">
+                <!-- Style Options -->
+                <div id="styleOptions" class="hidden bg-white rounded-2xl shadow-xl p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <span class="text-amber-500">🎨</span>
+                        Choose Your Style
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="generateRedesign('Modern Minimalist', '🏢')" class="p-4 border-2 border-gray-200 rounded-xl hover:border-amber-400 hover:bg-amber-50 transition-all font-semibold text-gray-700 flex items-center gap-2 justify-center">
+                            <span class="text-2xl">🏢</span>
+                            Modern Minimalist
+                        </button>
+                        <button onclick="generateRedesign('Cozy Rustic', '🏡')" class="p-4 border-2 border-gray-200 rounded-xl hover:border-amber-400 hover:bg-amber-50 transition-all font-semibold text-gray-700 flex items-center gap-2 justify-center">
+                            <span class="text-2xl">🏡</span>
+                            Cozy Rustic
+                        </button>
+                        <button onclick="generateRedesign('Luxury Elegant', '✨')" class="p-4 border-2 border-gray-200 rounded-xl hover:border-amber-400 hover:bg-amber-50 transition-all font-semibold text-gray-700 flex items-center gap-2 justify-center">
+                            <span class="text-2xl">✨</span>
+                            Luxury Elegant
+                        </button>
+                        <button onclick="generateRedesign('Bohemian Chic', '🌿')" class="p-4 border-2 border-gray-200 rounded-xl hover:border-amber-400 hover:bg-amber-50 transition-all font-semibold text-gray-700 flex items-center gap-2 justify-center">
+                            <span class="text-2xl">🌿</span>
+                            Bohemian Chic
+                        </button>
+                        <button onclick="generateRedesign('Scandinavian', '❄️')" class="p-4 border-2 border-gray-200 rounded-xl hover:border-amber-400 hover:bg-amber-50 transition-all font-semibold text-gray-700 flex items-center gap-2 justify-center">
+                            <span class="text-2xl">❄️</span>
+                            Scandinavian
+                        </button>
+                        <button onclick="generateRedesign('Spring Fresh', '🌸')" class="p-4 border-2 border-gray-200 rounded-xl hover:border-amber-400 hover:bg-amber-50 transition-all font-semibold text-gray-700 flex items-center gap-2 justify-center">
+                            <span class="text-2xl">🌸</span>
+                            Spring Fresh
+                        </button>
+                        <button onclick="generateRedesign('Autumn Warm', '🍂')" class="p-4 border-2 border-gray-200 rounded-xl hover:border-amber-400 hover:bg-amber-50 transition-all font-semibold text-gray-700 flex items-center gap-2 justify-center">
+                            <span class="text-2xl">🍂</span>
+                            Autumn Warm
+                        </button>
+                        <button onclick="generateRedesign('Winter Cozy', '⛄')" class="p-4 border-2 border-gray-200 rounded-xl hover:border-amber-400 hover:bg-amber-50 transition-all font-semibold text-gray-700 flex items-center gap-2 justify-center">
+                            <span class="text-2xl">⛄</span>
+                            Winter Cozy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generating Loading -->
+                <div id="generatingLoading" class="hidden bg-white rounded-2xl shadow-xl p-8 text-center">
+                    <div class="animate-spin mx-auto mb-4 text-amber-500" style="width: 48px; height: 48px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                    </div>
+                    <p class="text-xl font-semibold text-gray-700">Creating your redesign plan...</p>
+                </div>
+
+                <!-- Redesign Results Container -->
+                <div id="redesignContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedImageData = null;
+        let currentAnalysis = null;
+
+        document.getElementById('fileInput').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(event) {
+                uploadedImageData = event.target.result;
+                const base64Image = event.target.result.split(',')[1];
+                
+                // Show main content
+                document.getElementById('uploadSection').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('hidden');
+                document.getElementById('roomImage').src = uploadedImageData;
+                document.getElementById('analysisLoading').classList.remove('hidden');
+
+                // Analyze the room
+                try {
+                    const response = await fetch('https://api.anthropic.com/v1/messages', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            model: 'claude-sonnet-4-20250514',
+                            max_tokens: 1000,
+                            messages: [{
+                                role: 'user',
+                                content: [
+                                    {
+                                        type: 'image',
+                                        source: {
+                                            type: 'base64',
+                                            media_type: file.type,
+                                            data: base64Image
+                                        }
+                                    },
+                                    {
+                                        type: 'text',
+                                        text: 'Analyze this interior space. Provide a JSON response with: {"roomType": "bedroom/living room/etc", "currentStyle": "description", "elements": ["furniture", "items"], "colorScheme": ["colors"], "lighting": "description", "potential": "what could be improved"}'
+                                    }
+                                ]
+                            }]
+                        })
+                    });
+
+                    const data = await response.json();
+                    const textContent = data.content.find(c => c.type === 'text')?.text || '';
+                    const jsonMatch = textContent.match(/\{[\s\S]*\}/);
+                    
+                    if (jsonMatch) {
+                        currentAnalysis = JSON.parse(jsonMatch[0]);
+                        displayAnalysis(currentAnalysis);
+                    }
+                } catch (error) {
+                    console.error('Analysis error:', error);
+                    document.getElementById('analysisContent').innerHTML = '<p class="text-red-600">Error analyzing room. Please try again.</p>';
+                }
+
+                document.getElementById('analysisLoading').classList.add('hidden');
+                document.getElementById('analysisResults').classList.remove('hidden');
+                document.getElementById('styleOptions').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function displayAnalysis(analysis) {
+            const content = `
+                <div><span class="font-semibold">Room Type:</span> ${analysis.roomType || 'N/A'}</div>
+                <div><span class="font-semibold">Current Style:</span> ${analysis.currentStyle || 'N/A'}</div>
+                <div><span class="font-semibold">Color Scheme:</span> ${analysis.colorScheme?.join(', ') || 'N/A'}</div>
+                <div><span class="font-semibold">Potential:</span> ${analysis.potential || 'N/A'}</div>
+            `;
+            document.getElementById('analysisContent').innerHTML = content;
+        }
+
+        async function generateRedesign(styleName, icon) {
+            document.getElementById('generatingLoading').classList.remove('hidden');
+
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        messages: [{
+                            role: 'user',
+                            content: `Based on this room analysis: ${JSON.stringify(currentAnalysis)}, create a detailed redesign plan in ${styleName} style. Provide JSON with: {"styleDescription": "overall feel", "colorChanges": {"walls": "color", "accents": "colors"}, "furnitureChanges": [{"item": "name", "suggestion": "what to do", "reason": "why"}], "decorItems": [{"item": "name", "placement": "where", "purpose": "why"}], "lighting": "suggestions", "budget": "estimated range"}`
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                const textContent = data.content.find(c => c.type === 'text')?.text || '';
+                const jsonMatch = textContent.match(/\{[\s\S]*\}/);
+                
+                if (jsonMatch) {
+                    const redesign = JSON.parse(jsonMatch[0]);
+                    displayRedesign(styleName, icon, redesign);
+                }
+            } catch (error) {
+                console.error('Redesign error:', error);
+            }
+
+            document.getElementById('generatingLoading').classList.add('hidden');
+        }
+
+        function displayRedesign(styleName, icon, redesign) {
+            const redesignHTML = `
+                <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <span class="text-amber-500">🛋️</span>
+                        ${styleName} Redesign
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-amber-50 p-4 rounded-xl">
+                            <p class="text-gray-800">${redesign.styleDescription || 'N/A'}</p>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-2">🎨 Color Changes</h4>
+                            <div class="space-y-1 text-gray-700">
+                                <div><span class="font-semibold">Walls:</span> ${redesign.colorChanges?.walls || 'N/A'}</div>
+                                <div><span class="font-semibold">Accents:</span> ${redesign.colorChanges?.accents || 'N/A'}</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-2">🛋️ Furniture Updates</h4>
+                            <div class="space-y-2">
+                                ${redesign.furnitureChanges?.map(change => `
+                                    <div class="bg-gray-50 p-3 rounded-lg">
+                                        <div class="font-semibold text-gray-800">${change.item}</div>
+                                        <div class="text-sm text-gray-600">${change.suggestion}</div>
+                                    </div>
+                                `).join('') || '<p>No furniture changes suggested</p>'}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-2">✨ Decor Items</h4>
+                            <div class="space-y-2">
+                                ${redesign.decorItems?.map(item => `
+                                    <div class="bg-gray-50 p-3 rounded-lg">
+                                        <div class="font-semibold text-gray-800">${item.item}</div>
+                                        <div class="text-sm text-gray-600">${item.placement} - ${item.purpose}</div>
+                                    </div>
+                                `).join('') || '<p>No decor items suggested</p>'}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-2">💡 Lighting</h4>
+                            <p class="text-gray-700">${redesign.lighting || 'N/A'}</p>
+                        </div>
+
+                        <div class="bg-green-50 p-4 rounded-xl">
+                            <div class="font-bold text-gray-800 mb-1">💰 Estimated Budget</div>
+                            <div class="text-gray-700">${redesign.budget || 'N/A'}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('redesignContainer').innerHTML += redesignHTML;
+        }
+
+        function resetApp() {
+            document.getElementById('uploadSection').classList.remove('hidden');
+            document.getElementById('mainContent').classList.add('hidden');
+            document.getElementById('analysisResults').classList.add('hidden');
+            document.getElementById('styleOptions').classList.add('hidden');
+            document.getElementById('redesignContainer').innerHTML = '';
+            document.getElementById('fileInput').value = '';
+            uploadedImageData = null;
+            currentAnalysis = null;
+        }
+    </script>
+</body>
+</html>
